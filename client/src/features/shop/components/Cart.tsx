@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useCart } from '../useCart'
 import type { DeliveryMethod } from '../types'
 import { getAssetUrl } from '../../../utils/assets'
 import CartToast from './CartToast'
+import PolicyConsent from '../../../components/PolicyConsent'
 
 interface CartProps {
   isOpen: boolean
@@ -63,6 +64,18 @@ export default function Cart({ isOpen, onClose }: CartProps) {
   } = useCart()
 
   const drawerRef = useRef<HTMLDivElement>(null)
+  const consentRef = useRef<HTMLInputElement>(null)
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false)
+  const [consentBlocked, setConsentBlocked] = useState(false)
+
+  const handleOrder = () => {
+    if (!acceptedPolicies) {
+      setConsentBlocked(true)
+      consentRef.current?.focus()
+      return
+    }
+    void proceedToWhatsAppOrder()
+  }
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const onCloseRef = useRef(onClose)
   useEffect(() => {
@@ -371,6 +384,13 @@ export default function Cart({ isOpen, onClose }: CartProps) {
               </div>
             </div>
 
+            <PolicyConsent
+              ref={consentRef}
+              checked={acceptedPolicies}
+              onChange={setAcceptedPolicies}
+              showError={consentBlocked}
+            />
+
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
@@ -381,7 +401,7 @@ export default function Cart({ isOpen, onClose }: CartProps) {
               </button>
               <button
                 type="button"
-                onClick={proceedToWhatsAppOrder}
+                onClick={handleOrder}
                 disabled={isCheckingOut}
                 className="flex-1 rounded py-2 px-3 text-xs font-medium bg-zinc-100 hover:bg-white text-zinc-950 transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
               >

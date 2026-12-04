@@ -1,6 +1,7 @@
 import './App.css'
 import Navbar from './components/navbar'
-import { lazy, Suspense } from 'react'
+import Footer from './components/footer'
+import { lazy, Suspense, useEffect } from 'react'
 import { CartProvider } from './features/shop/cartContext'
 import { AdminAuthProvider } from './features/admin/AdminAuthContext'
 import AdminRoute from './features/admin/AdminRoute'
@@ -12,6 +13,9 @@ const QuotePage = lazy(() => import('./features/quote/QuotePage'))
 const Shop = lazy(() => import('./features/shop/ShopPage'))
 const AdminLogin = lazy(() => import('./features/admin/AdminLogin'))
 const AdminDashboard = lazy(() => import('./features/admin/AdminDashboard'))
+const RefundPolicy = lazy(() => import('./pages/Policies/RefundPolicy'))
+const PrivacyPolicy = lazy(() => import('./pages/Policies/PrivacyPolicy'))
+const TermsAndConditions = lazy(() => import('./pages/Policies/TermsAndConditions'))
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Seo from './components/seo'
 import { SITE } from './config/site'
@@ -26,7 +30,9 @@ const localBusinessSchema = {
   telephone: SITE.phone,
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Galle',
+    streetAddress: SITE.street,
+    addressLocality: SITE.city,
+    postalCode: SITE.postalCode,
     addressCountry: 'LK',
   },
   areaServed: ['Sri Lanka', 'Galle'],
@@ -92,6 +98,36 @@ function RouteSeo() {
     )
   }
 
+  if (pathname === '/refund-policy') {
+    return (
+      <Seo
+        title="Refund & Shipping Policy | Amboss Manufacturing"
+        description="Shipping times, custom order advances, return eligibility, the 24-hour claim procedure and refund processing for Amboss Manufacturing orders in Sri Lanka."
+        path="/refund-policy"
+      />
+    )
+  }
+
+  if (pathname === '/privacy-policy') {
+    return (
+      <Seo
+        title="Privacy Policy | Amboss Manufacturing"
+        description="How Amboss Manufacturing collects, uses, shares and protects your personal information, including payments through PayHere and Google Analytics."
+        path="/privacy-policy"
+      />
+    )
+  }
+
+  if (pathname === '/terms-and-conditions') {
+    return (
+      <Seo
+        title="Terms & Conditions | Amboss Manufacturing"
+        description="Terms governing the use of amboss.lk and the purchase of electronics, 3D printing consumables and custom manufacturing services from Amboss Manufacturing."
+        path="/terms-and-conditions"
+      />
+    )
+  }
+
   if (pathname === '/about-us') {
     return (
       <Seo
@@ -138,6 +174,16 @@ function RouteSeo() {
   )
 }
 
+// Router keeps the previous scroll position, so a footer link clicked at the bottom of one
+// page would open the next page scrolled down. Hash links are left to the page to handle.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
 function App() {
   const { pathname } = useLocation()
   const isAdminRoute = pathname.startsWith('/admin')
@@ -147,6 +193,7 @@ function App() {
       <CartProvider>
         <div className="smooth-transitions">
           <RouteSeo />
+          <ScrollToTop />
           {!isAdminRoute && <Navbar />}
           <Suspense fallback={<div className="min-h-screen bg-zinc-950" />}>
           <Routes>
@@ -156,6 +203,9 @@ function App() {
             <Route path="/news" element={<Navigate to="/projects" replace />} />
             <Route path="/about-us" element={<AboutUs />} />
             <Route path="/shop" element={<Shop />} />
+            <Route path="/refund-policy" element={<RefundPolicy />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route
               path="/admin"
@@ -167,6 +217,7 @@ function App() {
             />
           </Routes>
           </Suspense>
+          {!isAdminRoute && <Footer />}
         </div>
       </CartProvider>
     </AdminAuthProvider>
