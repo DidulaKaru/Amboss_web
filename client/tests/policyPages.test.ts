@@ -1,3 +1,6 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import { describe, it, expect } from 'vitest'
 import appSource from '../src/App.tsx?raw'
 import redirects from '../public/_redirects?raw'
@@ -7,6 +10,9 @@ import cartSource from '../src/features/shop/components/Cart.tsx?raw'
 import quoteFormSource from '../src/features/quote/components/QuoteForm.tsx?raw'
 import consentSource from '../src/components/PolicyConsent.tsx?raw'
 import { SITE } from '../src/config/site'
+import RefundPolicy from '../src/pages/Policies/RefundPolicy'
+import PrivacyPolicy from '../src/pages/Policies/PrivacyPolicy'
+import TermsAndConditions from '../src/pages/Policies/TermsAndConditions'
 
 const POLICIES = [
   { path: '/refund-policy', title: 'Refund & Shipping Policy | Amboss Manufacturing' },
@@ -20,6 +26,38 @@ describe('PayHere policy pages', () => {
     expect(appSource).toContain(`title="${title}"`)
     expect(redirects.split(/\r?\n/).map((l) => l.trim().split(/\s+/))).toContainEqual([path, '/', '200'])
     expect(sitemap).toContain(`<loc>https://amboss.lk${path}</loc>`)
+  })
+
+  it('renders RefundPolicy, PrivacyPolicy, and TermsAndConditions with shared layout and business details', () => {
+    const pages = [
+      {
+        heading: 'Refund, Return &amp; Shipping Policy',
+        html: renderToStaticMarkup(createElement(RefundPolicy)),
+        expectedSnippet: '24 hours of delivery',
+      },
+      {
+        heading: 'Privacy Policy',
+        html: renderToStaticMarkup(createElement(PrivacyPolicy)),
+        expectedSnippet: 'PayHere',
+      },
+      {
+        heading: 'Terms and Conditions',
+        html: renderToStaticMarkup(
+          createElement(MemoryRouter, null, createElement(TermsAndConditions)),
+        ),
+        expectedSnippet: 'href="/refund-policy"',
+      },
+    ]
+
+    for (const { heading, html, expectedSnippet } of pages) {
+      expect(html).toContain(`<h1>${heading}</h1>`)
+      expect(html).toContain(SITE.policiesLastUpdated)
+      expect(html).toContain(SITE.company)
+      expect(html).toContain(`${SITE.street}, ${SITE.city} ${SITE.postalCode}, ${SITE.country}`)
+      expect(html).toContain(`mailto:${SITE.email}`)
+      expect(html).toContain(`tel:${SITE.phone}`)
+      expect(html).toContain(expectedSnippet)
+    }
   })
 
   it('links all three policies from the global footer, which is rendered outside the routes', () => {
