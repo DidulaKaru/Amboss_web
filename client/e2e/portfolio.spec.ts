@@ -46,8 +46,8 @@ test.describe('Projects Portfolio & News Removal Flow', () => {
     await page.keyboard.press('Tab')
     await page.keyboard.press('Tab')
     expect(await modal.evaluate((el) => el.contains(document.activeElement))).toBe(true)
-    await expect(page.locator('text=Aerospace-inspired pen')).toBeVisible()
-    await expect(page.locator('text=Material')).toBeVisible()
+    await expect(modal.getByText('Aerospace-inspired pen')).toBeVisible()
+    await expect(modal.getByText('Material', { exact: true })).toBeVisible()
 
     // Escape closes, focus returns to the card, scroll lock is released
     await page.keyboard.press('Escape')

@@ -67,9 +67,17 @@ endsolid cube`
     await decrease.click()
     await expect(decrease).toBeDisabled()
 
-    // Verify WhatsApp order button
+    // Verify WhatsApp order button and policy consent gate
     const orderBtn = page.locator('button:has-text("Order via WhatsApp")')
     await expect(orderBtn).toBeVisible()
+
+    const consentCheckbox = page.getByRole('checkbox', { name: /I have read and agree/ })
+    await expect(consentCheckbox).not.toBeChecked()
+    await orderBtn.click()
+    const consentAlert = page.getByRole('alert').filter({ hasText: 'accept the policies' })
+    await expect(consentAlert).toBeVisible()
+    await consentCheckbox.check()
+    await expect(consentAlert).toHaveCount(0)
   })
 
   test('warns about an open STL without blocking the order, and not about a closed one (BUG-03)', async ({ page }) => {

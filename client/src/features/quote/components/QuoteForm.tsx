@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import PolicyConsent from '../../../components/PolicyConsent'
 import type { STLParseResult } from '../utils/stlParser'
 import { MATERIALS, LAYER_HEIGHTS, INFILL_OPTIONS, type MaterialOption } from '../types'
 import { calculateQuote, calculateCourierFee } from '../utils/pricing'
@@ -51,6 +52,9 @@ export default function QuoteForm({
   const [quantity, setQuantity] = useState(1)
   const [deliveryOption, setDeliveryOption] = useState<DeliveryOption>('ruhuna_pickup')
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false)
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false)
+  const [consentBlocked, setConsentBlocked] = useState(false)
+  const consentRef = useRef<HTMLInputElement>(null)
   const [serverQuote, setServerQuote] = useState<ServerQuote | null>(null)
 
   const uid = useId()
@@ -133,6 +137,12 @@ export default function QuoteForm({
 
   const handleWhatsApp = async (variant: WhatsAppVariant) => {
     if (isSubmittingQuote) return
+    // Placing an order needs the policy consent; asking about an oversized model does not
+    if (variant === 'order' && !acceptedPolicies) {
+      setConsentBlocked(true)
+      consentRef.current?.focus()
+      return
+    }
 
     // Open the window synchronously inside the click gesture; Safari/mobile block
     // window.open calls made after an await. It is pointed at WhatsApp afterwards.
@@ -422,6 +432,13 @@ export default function QuoteForm({
 
         {/* Standard Action Button (when not oversized) */}
         {!quote.isOversized && (
+          <>
+          <PolicyConsent
+            ref={consentRef}
+            checked={acceptedPolicies}
+            onChange={setAcceptedPolicies}
+            showError={consentBlocked}
+          />
           <button
             type="button"
             onClick={() => void handleWhatsApp('order')}
@@ -438,6 +455,7 @@ export default function QuoteForm({
               'Order via WhatsApp'
             )}
           </button>
+          </>
         )}
       </div>
     </div>

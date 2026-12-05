@@ -81,3 +81,95 @@ body,
 		will-change: auto;
 	}
 }
+
+/* Legal / policy pages (refund, privacy, terms). Tailwind's preflight strips heading sizes,
+   list markers and link colour, so they are restored here, scoped to .policy-page. */
+.policy-page {
+	min-height: 100vh;
+	padding: 3rem 1.25rem;
+	color: #d4d4d8;
+	overflow-wrap: anywhere;
+}
+
+.policy-container {
+	max-width: 820px;
+	margin: 0 auto;
+	line-height: 1.7;
+	font-size: 0.9375rem;
+}
+
+.policy-header {
+	margin-bottom: 2rem;
+	border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+	padding-bottom: 1rem;
+}
+
+.policy-header h1 {
+	font-size: 1.75rem;
+	font-weight: 500;
+	line-height: 1.25;
+	color: #f4f4f5;
+	margin-bottom: 0.5rem;
+}
+
+.policy-updated {
+	font-size: 0.8125rem;
+	color: #a1a1aa;
+}
+
+.policy-container p {
+	margin-bottom: 1rem;
+}
+
+.policy-container h2 {
+	margin-top: 2rem;
+	margin-bottom: 0.75rem;
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #f4f4f5;
+}
+
+.policy-container ul,
+.policy-container ol {
+	padding-left: 1.5rem;
+	margin-bottom: 1rem;
+}
+
+.policy-container ul {
+	list-style: disc;
+}
+
+.policy-container ol {
+	list-style: decimal;
+}
+
+.policy-container li {
+	margin-bottom: 0.5rem;
+}
+
+.policy-container strong {
+	color: #f4f4f5;
+	font-weight: 600;
+}
+
+.policy-container a {
+	color: #7dd3fc;
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.policy-container a:hover {
+	color: #e0f2fe;
+}
+
+.policy-container address {
+	font-style: normal;
+	line-height: 1.8;
+}
+
+@media (min-width: 640px) {
+	.policy-page {
+		padding-top: 4rem;
+	}
+}

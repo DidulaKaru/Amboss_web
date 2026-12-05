@@ -78,6 +78,12 @@ test.describe('Maker Shop Browsing & Cart Flow', () => {
     await expect(courier).toBeChecked()
     await expect(courier).toHaveAccessibleDescription(/.+/)
 
+    // Ordering is blocked until the policies are accepted
+    await page.locator('button:has-text("Order via WhatsApp")').first().click()
+    await expect(drawer.getByRole('alert').filter({ hasText: 'accept the policies' })).toBeVisible()
+    expect(visited).toHaveLength(0)
+
+    await drawer.getByRole('checkbox', { name: /I have read and agree/ }).check()
     await page.locator('button:has-text("Order via WhatsApp")').first().click()
     await page.waitForURL('https://wa.me/**')
 

@@ -1,11 +1,14 @@
 // Footer.tsx
 import React from "react";
-import { SITE } from '../../../config/site'
+import { Link } from "react-router-dom";
+import { SITE } from '../config/site'
 
 type FooterProps = {
   company?: string;
   email?: string;
   phone?: string;
+  phoneDisplay?: string;
+  phoneLocal?: string;
   addressLines?: string[];
   links?: { label: string; href: string }[];
   socials?: { label: string; href: string; icon: React.ReactNode }[];
@@ -44,15 +47,23 @@ const IconLinkedIn = () => (
   </svg>
 );
 
+const POLICY_LINKS = [
+  { label: "Refund & Shipping Policy", href: "/refund-policy" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms & Conditions", href: "/terms-and-conditions" },
+];
+
 export default function Footer({
   company = SITE.company,
   email = SITE.email,
   phone = SITE.phone,
+  phoneDisplay = SITE.phoneDisplay,
+  phoneLocal = SITE.phoneLocal,
   addressLines = SITE.addressLines,
   links = [
-    { label: "Services", href: "#services" },
-    { label: "Capabilities", href: "#capabilities" },
-    { label: "Materials", href: "#materials" },
+    { label: "Services", href: "/#services" },
+    { label: "Capabilities", href: "/#capabilities" },
+    { label: "Materials", href: "/#materials" },
   ],
   socials = [
     { label: "Instagram", href: SITE.socials[0].href, icon: <IconIG /> },
@@ -64,7 +75,7 @@ export default function Footer({
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid gap-10 md:grid-cols-3">
           <div className="space-y-3">
-            <a href="#home" className="inline-flex items-center gap-3">
+            <Link to="/" className="inline-flex items-center gap-3">
               <img
                 src={`${import.meta.env.BASE_URL}images/amboss-logo.png`}
                 alt="Amboss"
@@ -73,7 +84,7 @@ export default function Footer({
                 height={28}
                 loading="lazy"
               />
-            </a>
+            </Link>
             <p className="text-xs text-zinc-400 max-w-sm leading-relaxed">
               3D printing and rapid prototyping for functional parts, fixtures, and small-batch production.
             </p>
@@ -93,32 +104,51 @@ export default function Footer({
             </div>
           </div>
           <div>
-            <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Navigation</h4>
+            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Navigation</h3>
             <ul className="mt-3 space-y-2 text-xs">
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="text-zinc-400 hover:text-white transition">
+                  <Link to={l.href} className="text-zinc-400 hover:text-white transition">
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
+            <nav aria-label="Legal and Policies" className="footer-policies mt-6">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Policies</h3>
+              <ul className="mt-3 space-y-2 text-xs">
+                {POLICY_LINKS.map((l) => (
+                  <li key={l.href}>
+                    <Link to={l.href} className="text-zinc-400 hover:text-white transition">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
           <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Contact</h4>
+            <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-400">Contact</h3>
+            <p className="text-xs text-zinc-300">
+              <strong className="font-medium">{company}</strong> ({SITE.legalForm})
+            </p>
             <div className="flex items-start gap-2.5 text-xs text-zinc-400">
-              <span className="mt-0.5 text-zinc-400"><IconMail /></span>
+              <span aria-hidden="true" className="mt-0.5 text-zinc-400"><IconMail /></span>
               <a href={`mailto:${email}`} className="hover:text-white break-all">{email}</a>
             </div>
             <div className="flex items-start gap-2.5 text-xs text-zinc-400">
-              <span className="mt-0.5 text-zinc-400"><IconPhone /></span>
-              <a href={`https://wa.me/${phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noopener noreferrer" className="hover:text-white">{phone}</a>
+              <span aria-hidden="true" className="mt-0.5 text-zinc-400"><IconPhone /></span>
+              <p>
+                <a href={`tel:${phone}`} className="hover:text-white">{phoneDisplay}</a>{" "}
+                ({phoneLocal}){" "}
+                <a href={`https://wa.me/${phone.replace(/[^\d]/g, "")}`} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">WhatsApp</a>
+              </p>
             </div>
             <div className="flex items-start gap-2.5 text-xs text-zinc-400">
-              <span className="mt-0.5 text-zinc-400"><IconMap /></span>
-              <p className="whitespace-pre-line">
+              <span aria-hidden="true" className="mt-0.5 text-zinc-400"><IconMap /></span>
+              <address className="not-italic whitespace-pre-line">
                 {addressLines.join("\n")}
-              </p>
+              </address>
             </div>
           </div>
         </div>
@@ -127,7 +157,13 @@ export default function Footer({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8 py-4 text-xs text-zinc-400 font-mono flex-wrap gap-2">
           <p>© {new Date().getFullYear()} {company}. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <a href="#home" className="hover:text-zinc-300">Back to top</a>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="hover:text-zinc-300 cursor-pointer"
+            >
+              Back to top
+            </button>
           </div>
         </div>
       </div>

@@ -8,3 +8,6 @@
 /shop          /  200
 /admin         /  200
 /admin/login   /  200
+/refund-policy        /  200
+/privacy-policy       /  200
+/terms-and-conditions /  200
